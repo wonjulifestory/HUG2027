@@ -11,6 +11,8 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./assets/favicon.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png" />
+  <link rel="preload" as="image" href="./assets/home_visual.png" fetchpriority="high" />
+  <link rel="preload" as="image" href="./assets/logo_hug2027.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="HUG 2027" />
@@ -1303,6 +1305,7 @@
     .app-shell.is-home .home-visual-img {
       width: 100%;
       height: auto;
+      aspect-ratio: 971 / 650;
       max-height: 44dvh;
       object-fit: contain;
       object-position: top center;
@@ -1466,7 +1469,7 @@
     <header class="top-header">
       <div class="brand-bar">
         <div class="brand-left" onclick="switchTab('home')">
-          <img src="./assets/logo_hug2027.png" alt="HUG 2027" class="brand-logo" />
+          <img src="./assets/logo_hug2027.png" alt="HUG 2027" class="brand-logo" width="266" height="53" decoding="async" />
           <span class="brand-date-pill" id="headerDdayBadge">D-114</span>
         </div>
         <div style="display:flex;align-items:center;gap:6px;"><button class="lang-btn" style="padding:5px 9px;" onclick="forceRefresh()" title="Refresh" aria-label="Refresh">↻</button><button id="langToggleBtn" class="lang-btn" onclick="toggleLang()">EN</button></div>
@@ -2373,7 +2376,7 @@
         main.innerHTML = `
           <div class="home-wrap">
             <section class="home-visual-card">
-              <img src="./assets/home_visual.png" alt="HUG 2027 Official Visual" class="home-visual-img" />
+              <img src="./assets/home_visual.png" alt="HUG 2027 Official Visual" class="home-visual-img" width="971" height="650" fetchpriority="high" decoding="async" />
             </section>
 
             <section class="home-menu-grid">
@@ -2788,14 +2791,14 @@
 
     if ('serviceWorker' in navigator) {
       let swReloading = false;
+      const hadController = !!navigator.serviceWorker.controller;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
-        if (swReloading) return;
+        if (!hadController || swReloading) return;
         swReloading = true;
         window.location.reload();
       });
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
-          reg.update().catch(() => {});
           document.addEventListener('visibilitychange', () => {
             if (document.visibilityState === 'visible') reg.update().catch(() => {});
           });
@@ -2806,7 +2809,7 @@
     render();
     updateInstallBanner();
     setInterval(() => {
-      if (currentTab === 'home' || currentTab === 'program') renderBodyOnly();
+      if (currentTab === 'program' || currentTab === 'live') renderBodyOnly();
     }, 60000);
   </script>
 </body>

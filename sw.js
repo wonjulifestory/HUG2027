@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hug2027-v14';
+const CACHE_NAME = 'hug2027-v15';
 const ASSETS = [
   './',
   './index.html',
@@ -27,20 +27,33 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// Bypass GitHub Pages 10-min max-age=600 cache for instant updates, with offline fallback
+// Stale-While-Revalidate: instant startup from cache, background refresh for latest updates
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
-  const isDoc = event.request.mode === 'navigate' || event.request.url.endsWith('.html') || event.request.url.endsWith('/');
+  const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin) return;
+
+  const isDoc = event.request.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/');
+
   event.respondWith(
-    fetch(event.request, isDoc ? { cache: 'no-store' } : undefined)
-      .then((res) => {
-        if (res && res.status === 200 && res.type === 'basic') {
-          const clone = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+    caches.open(CACHE_NAME).then((cache) =>
+      cache.match(event.request).then((cached) => {
+        const networkFetch = fetch(event.request, isDoc ? { cache: 'no-store' } : undefined)
+          .then((res) => {
+            if (res && res.status === 200 && res.type === 'basic') {
+              cache.put(event.request, res.clone());
+            }
+            return res;
+          })
+          .catch(() => cached || (isDoc ? cache.match('./index.html') : undefined));
+
+        if (cached) {
+          event.waitUntil(networkFetch.catch(() => {}));
+          return cached;
         }
-        return res;
+        return networkFetch;
       })
-      .catch(() => caches.match(event.request).then((c) => c || caches.match('./index.html')))
+    )
   );
 });
 
