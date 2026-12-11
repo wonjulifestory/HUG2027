@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hug2027-v15';
+const CACHE_NAME = 'hug2027-v16';
 const ASSETS = [
   './',
   './index.html',
