@@ -1,0 +1,6 @@
+Clinical Trials Database Skill User Notification Log
+Timestamp: 2026-11-22T19:24:00+09:00
+
+Notification:
+Please review the ClinicalTrials.gov terms and conditions at:
+- https://clinicaltrials.gov/
